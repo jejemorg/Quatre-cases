@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quatre Cases</title>
-<meta name="claude:search" content="Jeu de cartes solitaire en français, de type FreeCell. On range 52 cartes par couleur en s'aidant de quatre cases libres, en touchant ou en glissant les cartes. Décor Art déco bordeaux et or, figures illustrées, donnes vérifiées, indices, annulation et statistiques. Patience, réussite.">
+<meta name="claude:search" content="Jeu de cartes solitaire en français, de type FreeCell. On range 52 cartes par couleur en s'aidant de quatre cases libres, en touchant ou en glissant les cartes. Décor Art déco ou médiéval fantastique avec quatre royaumes inventés, figures illustrées, donnes vérifiées, indices, annulation et statistiques. Patience, réussite.">
 <meta name="theme-color" content="#2a0a1c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,6 +19,9 @@
   --paper:#fbf1dc;--noir:#241a2e;--rouge:#b01e3c;--trefle:var(--noir);--carreau:var(--rouge);--or:#d9a84e;--vif:#ffd98a;--cw:100px}
 [data-theme=nuit]{--table:#17264a;--table2:#0e1933;--soft:#b9c4de}
 [data-theme=emeraude]{--table:#0f4238;--table2:#092c25;--soft:#b2d0c6}
+[data-theme=couronnes]{--table:#3a3733;--table2:#2a1b12;--line:#b79a6280;--ink:#f3e7cd;--soft:#d3c0a0;--accent:#dc9444;
+  --paper:#f2e6ca;--noir:#231d1a;--rouge:#a82a20;--or:#a58a57;--vif:#ffc566}
+[data-couleurs="2"]{--trefle:var(--noir);--carreau:var(--rouge)}
 [data-couleurs="4"]{--trefle:#17694a;--carreau:#2458a6}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -43,6 +46,14 @@ footer{padding:5px 16px 8px;color:var(--soft);font-size:13px;min-height:30px}
 .slot.case{background:var(--table2)}
 .slot svg{width:38%;fill:var(--or);opacity:.45}
 #fond{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fond .pierre,[data-theme=couronnes] #fond .deco{display:none}
+[data-theme=couronnes] #fond .pierre{display:inline}
+[data-theme=couronnes] main::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 60% at 0 0,#f0943838,transparent),radial-gradient(ellipse 55% 60% at 100% 0,#f0943838,transparent),linear-gradient(transparent 55%,#0005)}
+[data-theme=couronnes] :is(header,#barre){background:repeating-linear-gradient(#0000 0 14px,#0005 14px 15px),linear-gradient(90deg,#38241700,#4a301e 50%,#38241700),var(--table2)}
+.vitrail{position:absolute;left:7%;right:7%;bottom:calc(var(--cw)*.055);border-radius:38% 38% 4% 4%/26% 26% 4% 4%;overflow:hidden;box-shadow:0 0 0 max(1px,calc(var(--cw)*.014)) #8b7444}
+.blason{position:absolute;left:11%;right:11%;bottom:calc(var(--cw)*.13)}
+:is(.vitrail,.blason) svg{display:block;width:100%}
 #fond circle{fill:var(--table);stroke:var(--or);stroke-opacity:.17}
 .slot.cible{border-color:var(--accent);box-shadow:0 0 0 3px var(--vif)}
 .carte{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);background:var(--paper);color:var(--c);fill:var(--c);
@@ -115,7 +126,7 @@ main,footer{background:var(--table)}
   <button id="bReg">Réglages</button>
   <button id="bAide" title="F1">Règles</button>
 </header>
-<main id="table"><svg id="fond" aria-hidden="true"><pattern id="ecailles" width="64" height="64" patternUnits="userSpaceOnUse"><g id="ec"></g></pattern><rect width="100%" height="100%" fill="url(#ecailles)"/></svg></main>
+<main id="table"><svg id="fond" aria-hidden="true"><pattern id="ecailles" width="64" height="64" patternUnits="userSpaceOnUse"><g id="ec"></g></pattern><pattern id="pierres" width="240" height="180" patternUnits="userSpaceOnUse"><rect width="240" height="180" fill="#2b2826"/><g id="pi"></g></pattern><rect class="deco" width="100%" height="100%" fill="url(#ecailles)"/><rect class="pierre" width="100%" height="100%" fill="url(#pierres)"/></svg></main>
 <footer id="etat" role="status"></footer>
 <nav id="barre" aria-label="Commandes">
   <button data-b="bNouv">Nouvelle</button><button data-b="bAnn">Annuler</button><button data-b="bRet">Rétablir</button><button data-b="bInd">Indice</button><button id="bMenu">Menu</button>
@@ -339,7 +350,7 @@ for(let k=0;k<52;k++){
   e.setAttribute('aria-label',NOMS[k>>2]+' de '+COUL[k&3]);
   cartes.push(e);table.append(e);
 }
-const TABLES={bordeaux:'Bordeaux',nuit:'Bleu nuit',emeraude:'Émeraude'};
+const TABLES={couronnes:'Les Quatre Couronnes',bordeaux:'Cabaret bordeaux',nuit:'Cabaret bleu nuit',emeraude:'Cabaret émeraude'};
 if(!TABLES[reg.theme])reg.theme='bordeaux';
 // motif Art déco : éventails superposés, chaque rangée recouvre la précédente
 $('ec').innerHTML=[0,1,2,3].map(l=>[-1,0,1,2].map(c=>[31,22,13].map(q=>
@@ -362,10 +373,95 @@ function buste(r,k){
   return corps+tete+el('M20 26h4v10h-4zM40 26h4v10h-4z',poil)+yeux+bouche('M30 36.500h5')
     +el('M17 22c2-14 26-17 30-3l-1 5z',o)+el('M42 16C44 4 52 1 58 1c0 9-6 15-15 17z',a);
 }
+/* ---------- thème « Les Quatre Couronnes » : quatre royaumes inventés, dessinés comme des vitraux ----------
+   0 pique : Brumeval, les marais · 1 cœur : Fort-Braise, les forges · 2 trèfle : Sylvemur, la forêt · 3 carreau : Port-Clair, les îles */
+const V=(()=>{
+  const N='#1d1814';
+  const p=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`;
+  const l=(d,c=N,w=1.3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const e=(x,y,a,b,c,z='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${z}/>`;
+  const b=(x,y,w,h,c,z='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${z}/>`;
+  const nu='stroke="none"';
+  const jonc=(x,y,h=100)=>l(`M${x} ${h}V${y}`,'#6f7a45',1.6)+e(x,y,2,5,'#6e4f2c');
+  const corps=c=>p('M10 100C12 76 28 67 50 67s38 9 40 33z',c);
+  const tete=(peau,poil,bouche='#8a3b2e')=>b(44,54,12,15,peau)+e(50,44,12,14,peau)+p('M50 30a12 14 0 0 1 0 28z','#00000022',nu)
+    +e(45,44,1.5,1.7,N,nu)+e(55,44,1.5,1.7,N,nu)+l('M42 40.500q3-2 5.500 0M52.500 40.500q3-2 5.500 0',poil,1.6)+l('M50 45l-1.500 5h3',N,.9)+l('M46.500 53.500q3.500 1.500 7 0',bouche,1.7);
+  const fonds=[
+    b(0,0,100,100,'#a3b4b1')+e(80,22,10,10,'#efeccf')+p('M0 60q25-11 50-2t50-5v47H0z','#6d8487')+p('M0 78q30-7 60 0t40-3v25H0z','#4d666c')+jonc(6,42)+jonc(13,54)+jonc(95,48),
+    b(0,0,100,100,'#5e1f18')+e(50,60,46,50,'#a8391f')+e(50,66,36,42,'#dd6f2b')+e(50,72,25,34,'#f6b04a')+[[10,16],[24,8],[88,14],[78,6],[94,34],[5,36]].map(([x,y])=>p(`M${x} ${y-3}l2 3-2 3-2-3z`,'#ffd27a',nu)).join(''),
+    b(0,0,100,100,'#b4bd78')+p('M3 100L6 0h11l4 100z','#5b4630')+p('M80 100l3-100h12l4 100z','#5b4630')+[[4,6,16],[26,1,14],[50,-4,15],[74,1,14],[96,6,16]].map(([x,y,r])=>e(x,y,r,r,'#4d6b36')).join(''),
+    b(0,0,100,100,'#b3dadd')+p('M18 20L100 2v26z','#fff0b0',nu)+b(0,62,100,38,'#2f7f9c')+p('M9 66l2.500-42h9L23 66z','#f5efe0')+b(10,38,12,8,'#1f4f6b')+b(11,16,10,8,'#ffd56b')+p('M9 16l7-8 7 8z','#1f4f6b')+l('M58 72q5-4 10 0t10 0 10 0M66 84q5-4 10 0t10 0 10 0','#bfe3e6',1.6)
+  ];
+  const lanterne=(x,y,c='#ffd56b')=>l(`M${x} ${y-7}v5`)+b(x-5,y-2,10,13,c)+b(x-6,y-4,12,3,'#4a4038')+b(x-6,y+10,12,3,'#4a4038');
+  const feuille=(x,y,a,c='#6f9440')=>`<path d="M0 0q5-6 0-13-5 7 0 13z" fill="${c}" transform="translate(${x} ${y}) rotate(${a})"/>`;
+  const perles=(pts,r=1.9)=>pts.map(([x,y])=>e(x,y,r,r,'#fbf4e4')).join('');
+
+  const figures=[
+  { // Brumeval
+    12:()=>p('M20 84C18 40 32 20 50 20s32 20 30 64z','#33434e')+corps('#475c68')+tete('#e4c6a8','#8d9592')
+      +p('M38 46c-1 22 5 37 12 43 7-6 13-21 12-43-3 5-7 5-12 5s-9 0-12-5z','#cfd4cf')+l('M46.500 54q3.500 1.500 7 0','#8a3b2e',1.7)+l('M46 62l2 16M54 62l-2 16','#8d9592',1)
+      +[[40,17],[45,12],[50,8],[55,12],[60,17]].map(([x,y])=>jonc(x,y,30)).join('')+p('M37 34q13-5 26 0v-7q-13-5-26 0z','#d5dcd8')
+      +l('M84 100V36q0-8-7-8','#6b4d2e',3)+lanterne(77,40),
+    11:()=>p('M22 90C18 42 34 23 50 23s32 19 28 67z','#5e7f86')+corps('#39505c')+p('M36 58c-6-36 34-36 28 0z','#26242b')+tete('#f0d3bd','#26242b','#a8405a')
+      +p('M37 42c1-15 25-15 26 0-7-2-11-5-13-9-2 4-6 7-13 9z','#26242b')+p('M37 34q13-6 26 0v-3.500q-13-6-26 0z','#d5dcd8')+p('M50 30l2.500 5-2.500 4-2.500-4z','#8fd0d6')
+      +p('M36 70l14 12 14-12-3 14H39z','#d5dcd8')+l('M80 100C94 88 70 78 82 62',N,8)+l('M80 100C94 88 70 78 82 62','#eef2ee',5.5)+p('M83 57.500l15 4-15 2z','#e0a63c')+e(81,60,4.5,3.6,'#eef2ee')+l('M78 58q-6-2-9-6',N,1.8)+e(82,59.500,.9,.9,N,nu),
+    10:()=>corps('#6d7c5c')+p('M34 68l16 10 16-10-4 14q-12 6-24 0z','#a3483d')+tete('#dba883','#5a3a24')+p('M37 46c-2-16 28-16 26 0-3-6-6-8-13-8s-10 2-13 8z','#5a3a24')
+      +p('M16 37L50 11l34 26q-34-11-68 0z','#c9b46b')+l('M50 12L34 31.500M50 12l16 19.500M50 12v17','#8a7539',1.2)+l('M84 100V22',N,5)+l('M84 100V22','#8b683c',3)+l('M79 74q5-3 10 0','#dba883',5)
+  },{ // Fort-Braise
+    12:()=>corps('#4a2a22')+e(22,80,15,13,'#c77443')+e(78,80,15,13,'#c77443')+l('M11 80q11-9 22 0M67 80q11-9 22 0','#7b3d22',1.5)+tete('#d99a72','#8a2f16')
+      +p('M37 44c-3 20 3 30 8 34l5 12 5-12c5-4 11-14 8-34-3 6-7 6-13 6s-10 0-13-6z','#b8431d')+l('M46.500 54h7','#5a1c10',1.9)+l('M46 82h8M45 76h10','#f0b04a',2.2)
+      +p('M36 34l-1-14 6 7 3-13 6 10 6-10 3 13 6-7-1 14z','#f0a73c')+p('M36 35q14-5 28 0v-6q-14-5-28 0z','#4b4644')+l('M86 100V56',N,5)+l('M86 100V56','#7a5030',3)+b(75,44,22,13,'#6b6764'),
+    11:()=>p('M33 46C28 16 72 16 67 46z','#241612')+e(50,16,9,8,'#241612')+corps('#8f3322')+p('M34 100l3-28q13 7 26 0l3 28z','#5a3626')+tete('#8a5636','#241612','#c4473c')+p('M37 40c2-14 24-14 26 0-8-5-18-5-26 0z','#241612')
+      +p('M36 33l3-8 4 5 3-9 4 7 4-7 3 9 4-5 3 8q-14-4-28 0z','#d98a4e')+e(50,29,2,2,'#ffd27a')+e(37,52,1.8,2.6,'#f0b04a')+e(63,52,1.8,2.600,'#f0b04a')
+      +l('M12 96L28 70M20 98L26 70','#4b4644',3)+p('M20 62l14 3-3 9-14-3z','#ffcf5c')+e(17,90,8,7,'#a86a3d'),
+    10:()=>corps('#d9b98a')+p('M33 100l4-30h26l4 30z','#6b3f28')+l('M37 70L30 66M63 70l7-4','#6b3f28',3)+tete('#edb994','#a3401c')+p('M36 42c-3-22 6-24 8-20 2-8 9-6 10-1 6-4 12 4 10 21-3-5-6-7-14-7s-11 2-14 7z','#c4521f')
+      +p('M37 38q13-6 26 0v-4.500q-13-6-26 0z','#3c4f63')+e(58,50,2.6,1.500,'#4b464477',nu)+l('M80 96V62',N,5.5)+l('M80 96V62','#ffc04d',3.2)+`<circle cx="80" cy="55" r="7" fill="none" stroke="${N}" stroke-width="5.500"/><circle cx="80" cy="55" r="7" fill="none" stroke="#ffc04d" stroke-width="3.200"/>`+l('M80 88h8M80 80h6',N,5)+l('M80 88h8M80 80h6','#ffc04d',2.8)+e(80,72,6,4.5,'#edb994')
+  },{ // Sylvemur
+    12:()=>corps('#5a4128')+[[16,88],[26,78],[38,73],[50,75],[62,73],[74,78],[84,88]].map(([x,y])=>e(x,y,9,8,'#64873b')).join('')+tete('#a8714a','#3f2b1a')
+      +p('M37 45c-2 18 4 26 13 34 9-8 15-16 13-34-3 6-7 6-13 6s-10 0-13-6z','#4a3320')+l('M46.500 54h7','#d08a6a',1.7)+feuille(44,66,-20)+feuille(56,70,20)
+      +l('M38 33L30 14M34 24l-8-3M44 30L42 9M50 30V6M56 30l2-21M62 33l8-19M66 24l8-3',N,4.6)+l('M38 33L30 14M34 24l-8-3M44 30L42 9M50 30V6M56 30l2-21M62 33l8-19M66 24l8-3','#8a633a',2.8)+l('M37 32q13-6 26 0',N,6)+l('M37 32q13-6 26 0','#8a633a',4)
+      +feuille(30,15,-25)+feuille(50,9,0)+feuille(70,15,25)+l('M90 100V48',N,4.5)+l('M90 100V48','#8a633a',2.8)+e(90,42,5,7,'#c98f45')+p('M84 39q6-8 12 0z','#5b4630'),
+    11:()=>p('M34 50c-4-30 36-30 32 0l2 20H32z','#9c4a20')+corps('#3f6238')+p('M36 69q14 10 28 0l-5 14H41z','#d9c98a')+tete('#f2cfb0','#9c4a20','#b5483f')+p('M37 43c1-15 25-15 26 0-4-6-8-8-10-10-4 5-10 6-16 10z','#9c4a20')
+      +[[37,34,-60],[41,31,-35],[46,29,-12],[54,29,12],[59,31,35],[63,34,60]].map(([x,y,a])=>feuille(x,y,a,'#84a848')).join('')+[[43,30],[50,28],[57,30]].map(([x,y])=>e(x,y,1.8,1.8,'#c43b3b')).join('')
+      +[60,68,76,84].map((y,i)=>e(33-i*.6,y,5,5.5,'#b45a28')).join('')+e(80,64,10,13,'#a98458')+e(80,68,6,8,'#e0cba0')+e(76,58,4,4,'#f7edcf')+e(84,58,4,4,'#f7edcf')+e(76,58,1.6,1.6,N,nu)+e(84,58,1.6,1.6,N,nu)+p('M80 60l2 4-2 2-2-2z','#d9963a')+p('M71 54l1-7 6 5zM89 54l-1-7-6 5z','#a98458'),
+    10:()=>p('M26 74C24 42 36 27 58 10c2 14 20 34 16 64z','#4f7a35')+corps('#6b8a42')+p('M32 70q18 12 36 0l-5 10q-13 6-26 0z','#4f7a35')+tete('#e8bd93','#6b4a2c')+p('M37 44c0-14 25-16 26-1-6-6-12-3-15-8-2 5-7 6-11 9z','#6b4a2c')
+      +[[42,48],[45,50],[56,48.500],[58,50.500]].map(([x,y])=>e(x,y,.8,.8,'#a8683f',nu)).join('')+e(50,76,3,3,'#c98f45')+l('M14 96L34 62',N,6)+l('M14 96L34 62','#a97a45',4)+[[20,86],[24,79],[28,72]].map(([x,y])=>e(x,y,1,1,N,nu)).join('')+feuille(35,62,40)
+  },{ // Port-Clair
+    12:()=>corps('#1f4f73')+p('M38 68l12 32 12-32q-12 5-24 0z','#f3ecdc')+[[22,76],[78,76]].map(([x,y])=>e(x,y,12,5,'#d0a460')+l(`M${x-9} ${y+5}v7M${x-3} ${y+6}v7M${x+3} ${y+6}v7M${x+9} ${y+5}v7`,'#d0a460',2.4)).join('')+tete('#c98f6b','#e6e0d2')
+      +p('M37 44c-1 16 5 23 13 23s14-7 13-23c-3 6-7 6-13 6s-10 0-13-6z','#ece6d8')+l('M46.500 54q3.500 1 7 0','#8a3b2e',1.7)+p('M36 34V16h6v6h5v-9h6v9h5v-6h6v18q-14-5-28 0z','#e3bf72')+p('M36 34q14-5 28 0v-5q-14-5-28 0z','#1f4f73')+perles([[39,14],[50,11],[61,14]],2.600)
+      +`<g transform="rotate(-28 78 90)">${b(66,86,14,9,'#b07c3f')+b(80,87.5,12,6,'#e3bf72')+b(92,85.5,3,10,'#b07c3f')}</g>`,
+    11:()=>p('M32 82c-6-10 2-16-1-26C24 20 76 20 69 56c-3 10 5 16-1 26z','#2b2233')+corps('#3b93a3')+p('M34 70q16 14 32 0l-4 12q-12 7-24 0z','#e98f7c')+tete('#b57b55','#2b2233','#c9455a')+p('M37 43c0-16 26-16 26 0-3-6-8-8-14-9-3 4-7 5-12 9z','#2b2233')
+      +l('M41 30l-5-13M38 22l-5-1M50 28V10M50 18l-5-4M50 18l5-4M59 30l5-13M62 22l5-1',N,4.4)+l('M41 30l-5-13M38 22l-5-1M50 28V10M50 18l-5-4M50 18l5-4M59 30l5-13M62 22l5-1','#e5674f',2.7)+l('M37 33q13-6 26 0',N,4.8)+l('M37 33q13-6 26 0','#f3ecdc',3)
+      +perles([[39,66],[43,69.500],[47.500,71.500],[52.500,71.500],[57,69.500],[61,66]],2.300)+perles([[37.500,52],[62.500,52]])+p('M72 92c0-14 8-22 20-20 4 10-4 22-20 20z','#f6d9c2')+l('M75 90q3-10 14-15M79 91q4-7 11-10','#c98672',1.3),
+    10:()=>corps('#f3ecdc')+l('M17 84q33-11 66 0M13 94q37-11 74 0','#1f4f73',4)+p('M36 69l14 13 14-13-14 5z','#c9473f')+tete('#8f5d3f','#2a1c16')+p('M36 40C35 22 65 22 64 40q-14-7-28 0z','#c9473f')+p('M64 36l11 3-6 3 3 6-9-7z','#c9473f')+[[44,30],[52,28],[58,33]].map(([x,y])=>e(x,y,1.3,1.3,'#fbf4e4',nu)).join('')
+      +e(37.500,52,1.900,1.900,'#e3bf72')+[0,1,2].map(i=>`<ellipse cx="78" cy="${74+i*4}" rx="15" ry="10" fill="none" stroke="${N}" stroke-width="4.200"/><ellipse cx="78" cy="${74+i*4}" rx="15" ry="10" fill="none" stroke="#d0a460" stroke-width="2.600"/>`).join('')
+  }];
+
+  const ecu=(c,c2)=>p('M12 6h76v44c0 24-18 38-38 46C30 88 12 74 12 50z',c)+p('M50 6h38v44c0 24-18 38-38 46z',c2,nu)+`<path d="M12 6h76v44c0 24-18 38-38 46C30 88 12 74 12 50z" fill="none" stroke="#b79a62" stroke-width="4"/><path d="M12 6h76v44c0 24-18 38-38 46C30 88 12 74 12 50z" fill="none"/>`;
+  const blasons=[
+    ()=>ecu('#54707a','#455f69')+jonc(24,34,66)+jonc(78,38,66)+l('M46 58v20l-5 3M54 57v12l7 2-6 6',N,2.4)+p('M28 60C36 44 56 42 68 50c-6 12-24 18-40 10z','#eef2ee')+p('M28 60c10-10 22-12 32-9-6 8-18 12-32 9z','#a9bcbf')+l('M62 52C76 42 52 34 60 22',N,7)+l('M62 52C76 42 52 34 60 22','#eef2ee',4.600)+p('M61 18l17 4-17 3z','#e0a63c')+e(60,21,4.500,3.800,'#eef2ee')+l('M57 19q-6-2-10-6',N,1.8)+e(61,20.500,1,1,N,nu),
+    ()=>ecu('#8c2a1b','#74200f')+p('M50 50C28 42 36 26 42 14c2 7 6 8 7 14 5-5 5-12 3-18 16 12 20 32-2 40z','#f08a2c')+p('M50 50c-11-5-7-14-3-20 2 5 5 5 5 10 3-2 3-5 3-7 6 7 5 14-5 17z','#ffd56b')+p('M22 50h48l10-4v7q-9 8-20 9v8h8v8H34v-8h8v-8q-15-2-20-12z','#a9a39c'),
+    ()=>ecu('#6f8a46','#5d7839')+p('M38 82c5-10 5-22 0-34h24c-5 12-5 24 0 34-8-4-16-4-24 0z','#7a5836')+[[30,40,12],[70,40,12],[38,26,13],[62,26,13],[50,20,12],[50,38,14]].map(([x,y,r])=>e(x,y,r,r,'#33552b')).join('')+e(50,66,4.500,7,N)+[[34,38],[62,30],[48,22],[68,42]].map(([x,y])=>e(x,y,2.200,2.800,'#d9a14e')).join(''),
+    ()=>ecu('#2b7391','#215f7a')+p('M50 24L16 14v20zM50 24l34-10v20z','#ffe59a',nu)+p('M40 72l4-42h12l4 42z','#f5efe0')+p('M42.700 44h14.600l.9 9H41.800zM41 62h18l.9 10H40z','#d1573f')+b(44,18,12,12,'#ffd56b')+p('M41 18l9-9 9 9z','#d1573f')+p('M18 68q8-6 16 0t16 0 16 0 16 0c-6 12-18 22-32 28-14-6-26-16-32-28z','#8fcbd3')+l('M26 79q6-4 12 0t12 0 12 0 12 0','#2b7391',1.800)
+  ];
+  const cadre=x=>`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="${N}" stroke-width="1.300" stroke-linejoin="round">${x}</g></svg>`;
+  return{figure:(r,k)=>cadre(fonds[k]+figures[k][r]()),blason:k=>cadre(blasons[k]())};
+})();
+// mur de pierre : trois rangées de blocs irréguliers
+$('pi').innerHTML=[[0,70,150,240],[-40,40,118,200],[0,92,166,240]].map((x,l)=>x.map((a,i)=>{
+  const b=x[i+1]??(l===1?280:0);return b>a?`<rect x="${a+1.5}" y="${l*60+1.5}" width="${b-a-3}" height="57" rx="5" fill="${['#3d3935','#383431','#413d38'][l===1&&i===3?1:(i+l)%3]}"/>`
+    +(l===1&&i===3?`<rect x="${a-238.5}" y="61.5" width="${b-a-3}" height="57" rx="5" fill="#383431"/>`:''):''}).join('')).join('');
+function image(r,k,s){
+  if(reg.theme==='couronnes'){
+    if(r>9)return`<div class="vitrail">${V.figure(r,k)}</div>`;
+    if(!r)return`<div class="blason">${V.blason(k)}</div>`;
+  }
+  return r>9?`<div class="figure"><svg viewBox="0 0 64 72" aria-hidden="true">${buste(r,k)}</svg></div>`:`<div class="motif">${s}</div>`;
+}
 function faces(){
   const L=['A',2,3,4,5,6,7,8,9,10,...(reg.francais?'VDR':'JQK')];
   cartes.forEach((e,k)=>{const r=k>>2,s=use('s'+(k&3));
-    e.innerHTML=`<div class="coin">${L[r]}${s}</div>`+(r>9?`<div class="figure"><svg viewBox="0 0 64 72" aria-hidden="true">${buste(r,k&3)}</svg></div>`:`<div class="motif">${s}</div>`)});
+    e.innerHTML=`<div class="coin">${L[r]}${s}</div>`+image(r,k&3,s)});
   document.body.dataset.theme=reg.theme;
   document.querySelector('[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--table2').trim();
   document.body.dataset.couleurs=reg.quatre?4:2;
@@ -492,7 +588,7 @@ function fenStats(){
 }
 function fenReglages(){
   const c=(k,t)=>`<label class="reg">${t}<input type="checkbox" data-r="${k}" ${reg[k]?'checked':''}></label>`;
-  ouvrir(`<h2>Réglages</h2><label class="reg">Couleur de la table<select data-r="theme">${Object.entries(TABLES).map(([t,nom])=>
+  ouvrir(`<h2>Réglages</h2><label class="reg">Décor<select data-r="theme">${Object.entries(TABLES).map(([t,nom])=>
     `<option value="${t}" ${reg.theme===t?'selected':''}>${nom}</option>`).join('')}</select></label>`
     +c('auto','Ranger automatiquement les cartes devenues inutiles')+c('quatre','Une teinte différente par couleur')+c('francais','Figures françaises (V, D, R)'));
   dlg.querySelectorAll('[data-r]').forEach(e=>e.onchange=()=>{reg[e.dataset.r]=e.type==='checkbox'?e.checked:e.value;ecrire('reglages',reg);faces()});

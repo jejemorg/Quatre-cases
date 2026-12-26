@@ -1,6 +1,6 @@
 // Garde le jeu disponible hors ligne. L'ouverture est immédiate depuis le cache ;
 // une nouvelle version est récupérée en arrière-plan et sert à l'ouverture suivante.
-const CACHE = 'quatre-cases-v2';
+const CACHE = 'quatre-cases-v3';
 const FICHIERS = ['./', 'manifest.webmanifest', 'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png'];
 
 self.addEventListener('install', e => {
